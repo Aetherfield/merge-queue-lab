@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  pull_request:
+  merge_group:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Slow test (gives the queue time to be seen)
+        run: sleep 60
+      - name: Fail inside the merge queue if boom.txt is present
+        if: github.event_name == 'merge_group'
+        run: |
+          if [ -f boom.txt ]; then
+            echo "boom.txt found: this merge group fails on purpose"
+            exit 1
+          fi
+          echo "merge group ok"
